@@ -13,6 +13,38 @@ The three lines above represent a full program.
 When the program starts, it calls the `main` function, which contains a single statement.
 This statement is a call to another function, called `print`, that simply writes its arguments to the standard output.
 
+### Statements
+
+The statements of a function are executed sequentially (unless [control flow](Control-Flow) is used).
+Val does not require any explicit statement delimiter; the compiler is typically able to identify the begin and end of a statement on its own.
+A common practice is to simply write each statement on a new line:
+
+```val
+print("Hello,")
+print("World!")
+```
+
+Nonetheless, you may use semicolons to separate statement explicitly, either for legibility or to disambiguate exceptional situations.
+
+### Comments
+
+You can add comments to include non-executed text in your code and document your program.
+Single-line comments begin with two forward slashes:
+
+```val
+fun main() {
+  // This will print "Hello, World!"
+  print("Hello, World!")
+}
+```
+
+Multi-line comments start with a forward slash followed by an asterisk and end with the same pair of characters in reverse order:
+
+```
+/* This line is a comment
+   written over two lines. */
+```
+
 ## Constants and Variables
 
 A variable or a constant is an association (a.k.a. a binding) between a name and a value.
