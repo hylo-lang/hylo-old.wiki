@@ -29,20 +29,16 @@ Nonetheless, you may use semicolons to separate statement explicitly, either for
 ### Comments
 
 You can add comments to include non-executed text in your code and document your program.
-Single-line comments begin with two forward slashes:
-
-```val
-fun main() {
-  // This will print "Hello, World!"
-  print("Hello, World!")
-}
-```
-
+Single-line comments begin with two forward slashes.
 Multi-line comments start with a forward slash followed by an asterisk and end with the same pair of characters in reverse order:
 
-```
-/* This line is a comment
-   written over two lines. */
+```val
+/* This comment is written
+   over two lines. */
+fun main() {
+  // This comment is written on a single-line.
+  print("Hello, World!")
+}
 ```
 
 ## Constants and Variables
@@ -67,8 +63,6 @@ name = "Rafael"
 // error: cannot assign to value: 'name' is a constant
 ```
 
-## Type Safety
-
 Val's compiler places restrictions on the values that can be assigned to a variable (or constant), which depends on its declaration.
 For instance, one cannot assign a floating point number to a variable that has been initialized with an integer value.
 
@@ -82,6 +76,8 @@ Val is a _strongly, statically typed_ programming language.
 All expressions, including variables, are associated with a type, and each operation on the value represented by those expressions must be well defined for that type.
 These constraints are guaranteed statically (i.e., when the program is compiled and before it is evaluated) by Val's compiler.
 
+### Type Annotations
+
 The type of a variable may not be explicit, but it always exists.
 If the compiler can infer the type of a variable (or constant) using its initialization, it automatically associates this type with the variable.
 Otherwise, it might be necessary to specify the type of a variable with a type annotations.
@@ -90,3 +86,25 @@ In the example below, the variable `weight` is explicitly typed with `Double` (f
 ```val
 val weight: Double
 ```
+
+### Value Semantics
+
+All types in Val have _(mutable) value semantics_, meaning that the value of a variable can only be changed through operations on that variables.
+In other words, one cannot share a mutable state implicitly in (safe) Val.
+
+A key consequence of this property is that assignments do not create aliases, regardless of the type of the variable being assigned.
+Instead, the assignment operator creates an independent value.
+
+```val
+val foo = (fst: 4, snd: 2)
+var bar = foo
+foo.fst = 8
+
+// Prints 4, not 8, because 'foo' and 'bar' are two independent values.
+print(bar.fst)
+```
+
+Most types in Val are _copyable_.
+When the instance of a copyable type is assigned, a fresh copy, independent of the original, is created, as illustrated in the example above.
+Some types, however, are not copyable.
+These are called _move-only types_.
