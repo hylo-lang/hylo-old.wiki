@@ -12,12 +12,11 @@ It is declared with the keyword `type`, and contains typed properties, declared 
 type Hero {
   val name: String
   var level: Int
-  var experience: Int
 }
 ```
 
-Above, the type `Hero` is the product of three properties, `name`, `level` and `experience`.
-The former is a constant, meaning that it heroes cannot change their name, whereas the two others are variables.
+Above, the type `Hero` is the product of two properties, `name` and `level`.
+The former is a constant, meaning that heroes cannot change their name, whereas the second is a variable, meaning that heroes can gain experience.
 
 #### Accessing properties
 
@@ -26,7 +25,7 @@ Accessing the properties of an instance (for reading or writing) is done using t
 
 ```val
 // Creates a hero named "Sparky"
-var sparky = Hero(name: "Sparky", level: 8, experience: 0)
+var sparky = Hero(name: "Sparky", level: 8)
 
 // Increases the level of the hero
 sparky.level = 9
@@ -60,12 +59,9 @@ This restriction can be lifted by prepending the function declaration with the k
 type Hero {
   // ...
 
-  mut fun gain(xp: Int) {
-    experience += xp
-    if experience > 100 {
-      experience -= 100
-      level += 1
-    }
-  }
+  mut fun levelUp() { level += 1 }
 }
 ```
+
+> Behind the scenes, a method can be understood as a function that accepts the instance of a type as an implicit argument `self`.
+> A mutating method accepts `self` as a mutable argument, whose type is prefixed by `mut`.
