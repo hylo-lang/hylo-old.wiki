@@ -1,3 +1,18 @@
+## Hello, World!
+
+Every program in Val starts begins with a function, called `main`.
+A function is a collection of statements describing a specific task, such as that of writing "Hello, World!" on a terminal:
+
+```val
+fun main() {
+  print("Hello, World!")
+}
+```
+
+The three lines above represent a full program.
+When the program starts, it calls the `main` function, which contains a single statement.
+This statement is a call to another function, called `print`, that simply writes its arguments to the standard output.
+
 ## Constants and Variables
 
 A variable or a constant is an association (a.k.a. a binding) between a name and a value.
