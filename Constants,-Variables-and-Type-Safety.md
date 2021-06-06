@@ -20,7 +20,7 @@ name = "Rafael"
 // error: cannot assign to value: 'name' is a constant
 ```
 
-## Types
+## Type Safety
 
 Val's compiler places restrictions on the values that can be assigned to a variable (or constant), which depends on its declaration.
 For instance, one cannot assign a floating point number to a variable that has been initialized with an integer value.
@@ -28,8 +28,18 @@ For instance, one cannot assign a floating point number to a variable that has b
 ```
 var level = 1
 level = 1.3
-// error: cannot assign value of type ^Double' to type 'Int'
+// error: cannot assign value of type 'Double' to type 'Int'
 ```
 
 Val is a _strongly, statically typed_ programming language.
-Every variable is given a unique _type_ and can only be assigned to values that correspond to this type.
+All expressions, including variables, are associated with a type, and each operation on the value represented by those expressions must be well defined for that type.
+These constraints are guaranteed statically (i.e., when the program is compiled and before it is evaluated) by Val's compiler.
+
+The type of a variable may not be explicit, but it always exists.
+If the compiler can infer the type of a variable (or constant) using its initialization, it automatically associates this type with the variable.
+Otherwise, it might be necessary to specify the type of a variable with a type annotations.
+In the example below, the variable `weight` is explicitly typed with `Double` (for double precision floating point number), which tells Val that it should consider it as a floating point value, even if the constant is not initialized to any value.
+
+```val
+val weight: Double
+```
