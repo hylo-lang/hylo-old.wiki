@@ -2,4 +2,6 @@
 
 [The Basics](The-Basics)
 
+[Functions](Functions)
+
 [Types](Types)
