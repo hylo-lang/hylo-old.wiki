@@ -20,8 +20,10 @@ Val does not require any explicit statement delimiter; the compiler is typically
 A common practice is to simply write each statement on a new line:
 
 ```val
-print("Hello,")
-print("World!")
+fun main() {
+  print("Hello,")
+  print("World!")
+}
 ```
 
 Nonetheless, you may use semicolons to separate statement explicitly, either for legibility or to disambiguate exceptional situations.
@@ -50,26 +52,32 @@ Variables are declared with the keyword `var`.
 They can be (re)assigned to a value using the assignment operator `=`:
 
 ```val
-var level = 1
-level = 2
+fun main() {
+  var count = 1
+  count = 2
+}
 ```
 
 Constants are declared with the keyword `val`.
 Unlike variables, it is not possible to assign a value to a constant after its initialization (i.e., its first assignment):
 
 ```val
-val name = "Erika"
-name = "Rafael"
-// error: cannot assign to value: 'name' is a constant
+fun main() {
+  val name = "Erika"
+  name = "Rafael"
+  // error: cannot assign to value: 'name' is a constant
+}
 ```
 
 Val's compiler places restrictions on the values that can be assigned to a variable (or constant), which depends on its declaration.
 For instance, one cannot assign a floating point number to a variable that has been initialized with an integer value.
 
-```
-var level = 1
-level = 1.3
-// error: cannot assign value of type 'Double' to type 'Int'
+```val
+fun main() {
+  var count = 1
+  count = 1.3
+  // error: cannot assign value of type 'Double' to type 'Int'
+}
 ```
 
 Val is a _strongly, statically typed_ programming language.
@@ -93,18 +101,21 @@ All types in Val have _(mutable) value semantics_, meaning that the value of a v
 In other words, one cannot share a mutable state implicitly in (safe) Val.
 
 A key consequence of this property is that assignments do not create aliases, regardless of the type of the variable being assigned.
-Instead, the assignment operator creates an independent value.
+Instead, the assignment operator creates an independent value, which is in contrast to a number of well-known programming languages, such as Java or Python.
 
 ```val
-val foo = (fst: 4, snd: 2)
-var bar = foo
-foo.fst = 8
+fun main() {
+  val foo = (fst: 4, snd: 2)
+  var bar = foo
+  foo.fst = 8
 
-// Prints 4, not 8, because 'foo' and 'bar' are two independent values.
-print(bar.fst)
+  // Prints 4, not 8, because 'foo' and 'bar' are two independent values.
+  print(bar.fst)
+}
 ```
 
-Most types in Val are _copyable_.
-When the instance of a copyable type is assigned, a fresh copy, independent of the original, is created, as illustrated in the example above.
-Some types, however, are not copyable.
-These are called _move-only types_.
+> Most types in Val are _copyable_.
+> When the instance of a copyable type is assigned, a fresh copy, independent of the original, is created, as illustrated in the example above.
+> Some types, however, are not copyable (e.g., lenses).
+> These are called _move-only types_.
+> When the instance of a move-only type is assigned, the lifetime of the right operand ends and the value is "moved" to the left operand.
