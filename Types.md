@@ -1,34 +1,83 @@
-Val offers a relatively rich and expressive type system, which can be used to build useful abstractions over data structures and algorithms. This chapter gives an overview of its features.
+Val offers a relatively rich and expressive type system, which can be used to build useful abstractions over data structures and algorithms.
+This chapter gives an overview of its features.
 
 ## Product Types
 
 A product type (a.k.a. a [struct](https://en.wikipedia.org/wiki/Record_(computer_science))) represent an aggregate of values, which may or may not have the same type.
-It is declared with the keyword `type`, and contains typed properties, declared as variable or constants:
+It is declared with the keyword `type`, and contains typed properties, declared as constants or variables:
 
 ```val
-type Hero {
-  val name: String
-  var level: Int
+type Vector2 {
+  var x: Double
+  var y: Double
 }
 ```
 
-Above, the type `Hero` is the product of two properties, `name` and `level`.
-The former is a constant, meaning that heroes cannot change their name, whereas the second is a variable, meaning that heroes can gain experience.
+Above, the type `Vector2` is the product of two properties, `x` and `y`, both of which declared as variables of type `Double`.
 
-### Accessing properties
+### Properties
 
 An instance of a product type is created by calling its _constructor_ (see below).
 Accessing the properties of an instance (for reading or writing) is done using the _dot syntax_:
 
 ```val
-// Creates a hero named "Sparky"
-var sparky = Hero(name: "Sparky", level: 8)
+// Creates a vector.
+var vec = Vector2(x: 4.2, y: 2.3)
 
-// Increases the level of the hero
-sparky.level = 9
+// Modify the x-component of the vector.
+vec.x = 2.6
 
-// Prints "Sparky"
-print(sparky.name)
+// Prints the y-component of the vector.
+print(vec.y)
+```
+
+#### Computed Properties
+
+Properties that are declared as constant or variable declarations are said to be _stored_, because they are part of an instance's memory representation.
+It is also possible to declared _computed_ properties, which are not stored in memory but rather result from a computation every time they are accessed.
+A computed property is declared just like a stored one, but suffixed with accessor declarations:
+
+```val
+type Angle {
+  // This property is stored.
+  var rad: Double
+
+  // This property is computed.
+  var deg: Double {
+    get { ret rad * 180 / Double.pi }
+    set { rad = deg * Double.pi / 180 }
+  }
+}
+```
+
+Above, the type `Angle` has one stored property `rad` and one computed property `deg`.
+Both can be accessed the same way, using the dot syntax.
+
+```val
+var angle = Angle(rad: Double.pi)
+print(angle.deg)
+// Prints 180.0
+angle.deg = 45.0
+print(angle.rad)
+// Prints 0.7853981633974483
+```
+
+The implicit parameter `self` is immutable in getters and mutable in setters.
+Hence, reading a computed property cannot have a side effect on the value of the instance while setting a property always requires an exclusive, mutable access.
+
+If a computed property is declared with the keyword `var`, it **must** define a getter and a setter.
+If it is declared with the keyword `val`, then it is read-only and **cannot** define a setter:
+
+```val
+type Vector2 {
+  var x: Double
+  var y: Double
+
+  // This property is read-only.
+  val squaredMagnitude: Double {
+    get { ret x * x + y * y }
+  }
+}
 ```
 
 ### Methods
@@ -37,26 +86,29 @@ In addition to properties, a product type can be given _methods_.
 A method is a function that is "bound" to a particular instance of a type, which is denoted by a special variable `self` in its body:
 
 ```val
-type Hero {
+type Vector2 {
   // ...
 
-  fun isStronger(than other: Hero) -> Bool {
-    ret self.level > other.level
+  fun scaled(by factor: Double) -> Vector2 {
+    ret Vector2(x: self.x * factor, y: self.y * factor)
   }
 }
 ```
 
 > Note that it is not mandatory to prepend a type's member with `self` inside a method.
-> We could have written simply `level > other.level` in the body of the method `isStronger(than:)`, since `level` is member of the type `Hero`.
+> We could have written simply `Vector2(x: x * factor, y: y * factor)` in the body of the method `scaled(by:)`, since `x` and `y` are member of the type `Vector2`.
 
 By default, `self` is considered to be a constant, and therefore a method cannot mutate its value.
 This restriction can be lifted by prepending the function declaration with the keyword `mut`.
 
 ```val
-type Hero {
+type Vector2 {
   // ...
 
-  mut fun levelUp() { level += 1 }
+  mut fun scale(by factor: Double) {
+    x = x * factor
+    y = y * factor
+  }
 }
 ```
 
@@ -66,11 +118,11 @@ type Hero {
 Just like other functions, methods can be overloaded as well:
 
 ```val
-type Hero {
+type Vector2 {
   // ...
 
-  mut fun levelUp() { level += 1 }
-  mut fun levelUp(by levels: Int) { level += levels }
+  fun scaled(by factor: Double) -> Vector2 { /* ... */ }
+  fun scaled(by factor: Vector2) -> Vector2 { /* ... */ }
 }
 ```
 
@@ -83,8 +135,8 @@ A prefix operator is defined similarly, but cannot accept any argument.
 
 ```val
 type Vector2 {
-  val x: Double
-  val y: Double
+  var x: Double
+  var y: Double
 
   // An infix operator.
   fun - (_ other: Vector2) -> Vector2 {
@@ -223,9 +275,8 @@ The variable is first assigned to a circle, before being reassigned to a rectang
 Bot assignments are ill-typed, because they match one of the types the variable `shape` can have.
 
 A value of type `A` can be assigned to a variable of type `A | B`, but not vice versa, because the compiler must assume that the value might be of a different type.
-We have to use type casting or pattern matching to determine the actual type of a variable with a union type.
-We present type-safe approaches with both techniques in later chapters.
-For now, let us rely on an unsafe yet simple type cast:
+We have to use type casting, pattern matching or occurence typing to determine the actual type of a variable with a union type.
+For now, let us focus on the latter:
 
 ```val
 type Circle { /* ... */ }
@@ -233,13 +284,14 @@ type Rectangle { /* ... */ }
 
 fun main() {
   var shape: Rectangle | Circle = Circle(origin: Vector2(x: 0, y: 0), radius: 2.3)
-  val circle: Circle = shape as! Circle
+  if shape is Circle {
+    print(shape.radius)
+  }
 }
 ```
 
-The infix operator `as!` is called the _forced cast operator_.
-It instructs the program to view the left operand as a value of the type represented by the right operand.
-The operation is _forced_ because it is not statically guaranteed by the compiler, and will fail at runtime if the value is not of the expected type.
+The conditional statement is guarded by a runtime check on `shape`'s type.
+If the check succeeds, then Val considers that `shape` has the type `Circle` within the scope of the conditional statement, and its property `radius` can be accessed.
 
 ## Tuples
 
@@ -288,5 +340,149 @@ type List = (Int, List) | ()
 
 fun main() {
   val list: List = (1, (2, ()))
+}
+```
+
+## Views
+
+A view represents a collection of requirements that a type should satisfy.
+These requirements are specified in the form of methods to implement and/or properties to expose.
+For instance, one could define a ciew that expresses the requirements of serializable types:
+
+```val
+view Serializable {
+  fun serialize() -> String
+}
+```
+
+The view above describes a type with a single method `serialize`.
+The method takes no argument and is expected to return a serialized representation of its receiver (i.e., the instance on which the method is called).
+
+A view may also define properties.
+A property requirement declared with the keyword `var` must be satisfied with a mutable property, whereas a requirement declared with the keyword `val` can be satisfied with either a constant or mutable property.
+For instance, the following is a declaration of the view `Stringifiable`, from Val's standard library:
+
+```val
+view Stringifiable {
+  val stringified: String
+}
+```
+
+### View Conformance
+
+There are two ways to indicate that a type conforms to a particular view.
+The first is to specify the conformance directly within the type's declaration.
+The compiler will then check that the type provides an implementation for each requirement to verify if the conformance is valid:
+
+```val
+type Vector2: Serializable {
+  var x: Double
+  var y: Double
+
+  fun serialize() -> String {
+    ret "Vector2(x: " + x.stringified + ", y: " + y.stringified + ")"
+  }
+}
+```
+
+Here, the product type `Vector2` is declared conforming to the view `Serializable`.
+The conformance is valid because the type has a method `serialize` that satisfies the view's requirement.
+
+The second approach to declare a view conformance is to _extend_ a type.
+We come back to that technique later in this chapter.
+
+### Views as Types
+
+A view can appear in type annotations to express the constraints of some concrete existential type.
+For instance, one may annotate a variable with the view `Serializable`, so that it can hold a value of any conforming type:
+
+```val
+type Vector2: Serializable { /* ... */ }
+type Vector3: Serializable { /* ... */ }
+
+fun main() {
+  var x: Serializable = Vector3(x: 0.4, y: 0.7, z: -1.9)
+  x = Vector2(x: 0.5, y: 1.7)
+  print(x.serialize)
+  // Prints Vector2(x: 0.5, y: 1.7)
+}
+```
+
+### View Inheritance and Composition
+
+A view can refine, or inherit, from one or several other views to aggregate requirements and/or add new ones.
+For instance, we may compose the view `Serializable` with a dual view `Deserializable` to represent types that can convert into and out a file:
+
+```val
+view Deserializable {
+  new deserialize(from: String) {}
+}
+view Persistent: Serializable, Deserializable {
+  fun save(to: String)
+  fun load(from: String)
+}
+```
+
+Anonymous compositions can be created locally when composition through inheritance does not need to result in a reusable abstraction:
+
+```val
+val doc: Serializable & Deserializable
+```
+
+The empty composition has a special meaning in Val, as it represents a type without any requirement.
+In other words, it denotes any (synchronous) type.
+The compiler exposes the empty composition with a built-in type alias, named `Any`:
+
+```val
+var something: Any = (fst: 1, snd: "two")
+something = 4.2
+print(something as! Double)
+```
+
+### Referring to the Conforming Type
+
+A view may refer to the concrete type that conforms to it.
+This type is denoted by `Self` in the context of the view's declaration:
+
+```val
+view Orderable {
+  func < (_: Self) -> Bool
+}
+```
+
+Above, the view `Orderable` requires a single operator method `<`, that should return whether another instance is smaller than the receiver.
+The use of `Self` guarantees that two values of non-related types (e.g., a number and a string) cannot be compared, even if both types conform to the view `Orderable`.
+Put differently, if `T` conforms to `Orderable`, then it must have an operator method `<` of type `T -> Bool`, which will not accept a value of type `U` even if `U` also conforms to `Orderable`.
+
+## Extensions
+
+A type can be extended with additional declarations and conformances.
+This feature, sometimes called _retroactive odeling_, is particularly useful in situations where the original declaration of the type cannot be modified.
+For instance, it may be defined in a different module:
+
+```val
+extn Int: Serializable {
+  fun serialize() -> String { ret self.stringified }
+}
+```
+
+In the above example, the type `Int`, from Val's standard library, is extended to conform to the view `Serializable`.
+The latter's requirements is satisfied by adding an implementation for a method `serialize`, also declared in the extension.
+
+Extensions may also be defined on type aliases:
+
+```val
+type Shape = Rectangle | Circle
+
+extn Shape {
+  val area: Double {
+    get {
+      if self is Rectangle {
+        ret dimensions.x * dimensions.y
+      } else if self is Circle {
+        ret Double.pi * radius * radius
+      }
+    }
+  }
 }
 ```
