@@ -486,3 +486,87 @@ extn Shape {
   }
 }
 ```
+
+## Type Casts
+
+There are three casting operators in Val:
+1. The upcast operator `as`
+2. The unsafe cast operator `as!`
+3. The downcast operator `as?`
+
+A casting operator accepts a value expression of type `T` with a type expression denoting a type `U`.
+The operator serves to modify the value on the left so that it is assumed to have type `U` (or `Maybe<U>` for the downcast operator).
+
+### Upcast operator
+
+The upcast operator applies when the type of the left operand is statically known to be a subtype of the type expressed by the right operand.
+As a result, it is always a safe operation that can never fail.
+
+```val
+type Shape = Rectangle | Circle
+
+fun main() {
+  val a = Circle(origin: Vector2(x: 0, y: 0), radius: 2.3)
+
+  // This operation always succeeds because Circle is a subtype of Shape.
+  // The constant 'b' has the type 'Shape'.
+  val b = a as Shape
+}
+```
+
+### Unsafe cast operator
+
+The unsafe cast operator forces the type of the left operand to be cast as the type expressed by the right operand.
+The operation is said _unsafe_ because it fails with an unrecoverable runtime error if the conversion is actually illegal.
+
+```val
+type Shape = Rectangle | Circle
+
+fun main() {
+  val a: Shape = Circle(origin: Vector2(x: 0, y: 0), radius: 2.3)
+
+  // This operation succeeds because 'a' has indeed the type 'Circle'.
+  // The constant 'b' has the type 'Circle'.
+  val b = a as! Circle
+
+  // This operation succeeds because 'a' does not have the type 'Rectangle'.
+  val c = a as! Rectangle
+}
+```
+
+### Downcast operator
+
+The downcast operator applies when the type of the left operand is potentionally a subtye of the type expressed by the right operand.
+This situation typically occurs when attempting to "downcast" an expression to a type more specific.
+
+Because the operation might be incorrect (e.g., if the value being cast is not actually a subtype expressed by the right operand), the type of a downcast to type `U` is always `Maybe<U>`.
+The type `Maybe` represents a _maybe monad_.
+It is essentially a union of the form `U | Nil`, where `Nil` is a singleton type denoting the absence of a value.
+
+```val
+type Shape = Rectangle | Circle
+
+fun main() {
+  val a: Shape = Circle(origin: Vector2(x: 0, y: 0), radius: 2.3)
+
+  // This operation produces a value of type 'Circle', wrapped in a maybe monad.
+  val b = a as? Circle
+
+  // This operation produces a value of type 'Nil', wrapped in a maybe monad.
+  val c = a as? Rectangle
+}
+```
+
+The downcast operator is safe in the sense that it will never produce a runtime error.
+However, since the resulting value is wrapped in a union type, it cannot be accessed directly.
+
+We will discuss the type `Maybe` in more details in the next chapter.
+For now, let us simply illustrate a technique to work with the potentionally wrapped value:
+
+```val
+val b = a as? Circle
+b.map(fun(b) { print(b.radius) })
+```
+
+Instances of `Maybe` have a method `map(_:)` that accepts a function as a single argument.
+This function is applied if and only if a value is actually present (i.e., the value does not have the type `Nil`).
