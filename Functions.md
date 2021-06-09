@@ -189,7 +189,7 @@ In this case, the declaration should not have name, and the function is said to 
 
 ```val
 fun main() {
-  val inc = fun (_ x: Int) -> Int { ret x + 1 }
+  val inc = fun(_ x: Int) -> Int { ret x + 1 }
   print(inc(2))
   // Prints 3
 }
@@ -203,7 +203,7 @@ fun apply(f: Int -> Int, to argument: Int) -> Int {
   ret f(argument)
 }
 fun main() {
-  val x = apply(f: fun (x: Int) -> Int { ret x }, to: 42)
+  val x = apply(f: fun(x: Int) -> Int { ret x }, to: 42)
   print(x)
   // Prints 42
 }
@@ -213,6 +213,20 @@ In the above example, although the anonymous function has a signature `(x: Int) 
 The program is accepted because Val is able to match both function types, despite one having an explicit label.
 Note, however, that signatures with different explicit labels will never match.
 For instance, `(x: Int) -> Int` and `(y: Int) -> Int` denote incompatible function types.
+
+If the expected type of a function is explicit from its context, the type annotations of its parameters can be omitted.
+This situation typically occurs when a local function is passed as a literal argument to a higher-order function:
+
+```val
+fun apply(f: Int -> Int, to argument: Int) -> Int {
+  ret f(argument)
+}
+fun main() {
+  val x = apply(f: fun(x) -> Int { ret x }, to: 42)
+  print(x)
+  // Prints 42
+}
+```
 
 ## Volatile Functions
 
