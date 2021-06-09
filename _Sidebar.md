@@ -5,3 +5,5 @@
 [Functions](Functions)
 
 [Types](Types)
+
+[Generics](Generics)
