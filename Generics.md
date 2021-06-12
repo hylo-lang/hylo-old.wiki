@@ -126,4 +126,71 @@ type List<T> = (T, List<T>) | ()
 
 ## Abstract Types
 
-TBD
+A view may declare method or property requirements that involve an abstract type.
+
+```val
+view Iterator {
+  type Element
+  mut fun next() -> Maybe<Element>
+}
+```
+
+Above, the view `Iterator` describes the requirements of a type that can act as an iterator over a sequence of elements.
+The view declares an abstract type `Element` that denotes the type of the elements being produced by the iterator.
+
+To conform to the view `Iterator`, a type must explicitly provide a concrete or generic type to witness the abstract type:
+
+```val
+type Counter: Iterator {
+  type Element = Int
+  var current: Int
+  val end: Int
+
+  mut fun next() -> Maybe<Int> {
+    if current >= end {
+      ret Nil()
+    } else {
+      val i = current
+      &current += 1
+      ret i
+    }
+  }
+}
+```
+
+Just like generic type parameters, abstract types can be bounded by a view to provide refine their assumed interface:
+
+```val
+view Sequence {
+  type IteratorType: Iterator
+  fun makeIterator() -> Iterator
+}
+```
+
+Above, the view `Sequence` declares an abstract type `IteratorType`, whose witness must conform to the view `Iterator`:
+
+```val
+type SequenceOfNaturals {
+  type IteratorType = Counter
+  val start: Int
+  val end: Int
+
+  fun makeIterator() -> Counter {
+    ret Counter(current: start, end: end)
+  }
+}
+```
+
+Additional constraints can be added on abstract types in generic clauses:
+
+```val
+fun max<I where I: Iterator, I::Element == Int>(_ it: mut I) -> Maybe<Int> {
+  var result: Maybe<Int> = it.next()
+  while val e: Int = it.next() {
+    if e > result {
+      result = e
+    }
+  }
+  ret result
+}
+```
