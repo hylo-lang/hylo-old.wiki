@@ -33,7 +33,7 @@ val r2 = await future
 Futures are first-class citizen: they can be passed as arguments or returned from functions.
 
 ```val
-fun extract<T>(resultOf future: async T) -> T {
+fun extract<A>(resultOf future: async A) -> A {
   ret await future
 }
 
@@ -56,4 +56,47 @@ print(f1 == f2)
 
 print(await f2)
 // Prints 6, not 10
+```
+
+## Connected Futures
+
+Futures can be _connected_ to local variables, enabling them to mutate the contents of a variable asynchronously.
+The "connections" are declared by suffixing the `async` keyword with a list of the variables being connected:
+
+```val
+var counter = 3
+val future = async[&counter] counter += 1
+await future
+print(counter)
+// Prints 4
+```
+
+The semantics of mutable captures is similar to that of mutating parameters.
+During its execution, the future enjoys exclusive access to the connected variables, until its result is awaited.
+As a result, any other access is illegal:
+
+```
+val counter = 3
+val future = async[&counter] counter += 1
+print(counter)
+// error: violation of exclusive access to 'counter'
+```
+
+Connected futures cannot be passed as arguments, unlike other futures, except if the function parameter is marked with `@awaited`.
+This modifier guarantees that the function __must__ await the future at least once (or delegate that responsibility to another function).
+As a result, the caller can safely assume that it will recover exclusive access to all connected variables once the callee returns.
+
+```val
+fun consume<A>(_ f: @awaited async A) -> A {
+  ret await f
+}
+
+val counter = 3
+val future = async[&counter] counter += 1
+
+consume(future)
+// Exclusive access to `counter` now guaranteed.
+
+print(counter)
+// Prints 4
 ```
