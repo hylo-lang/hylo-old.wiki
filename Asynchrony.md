@@ -6,7 +6,7 @@ val future = async someTask()
 
 A future is an expression whose result is guaranteed to be _eventually_ computed, but not necessarily synchronously.
 
-> Currently, the language does not define any particular model to execute futures.
+> Currently, Val does not define any particular model to execute futures.
 > The only guarantee is that the result of a future will be computed, eventually.
 
 The result of a future cannot be used directly.
