@@ -7,3 +7,5 @@
 [Types](Types)
 
 [Generics](Generics)
+
+[Asynchrony](Asynchrony)
