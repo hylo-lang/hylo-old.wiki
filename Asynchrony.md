@@ -48,14 +48,14 @@ Hence, a future has its own independent value.
 ```val
 var counter = 3
 val f1 = async counter * 2
-foo = 5
+counter = 5
 val f2 = f1
 
 print(f1 == f2)
 // Prints true
 
 print(await f2)
-// Prints 6, not 10
+// Prints 6, never 5 nor 10
 ```
 
 ## Connected Futures
