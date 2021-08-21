@@ -41,6 +41,41 @@ val future = async someTask()
 val result = extract(resultOf: future)
 ```
 
+## Multi-statements futures
+
+A future can be built from a single expression (e.g., `async 42`) or from a sequence of multiple statements.
+From the perspective of the future, this sequence is executed synchronously.
+
+```val
+val future = async -> Int {
+  val a = 40
+  ret 40 + 2
+}
+```
+
+> Val does infer the return type of a multi-statements future unless it can deduce it from the context in which it appears.
+> Hence, an explicit type annotation is required to disambiguate.
+
+Of course, a future may await another future.
+That way, a sequential composition of asynchronous operations can be encoded as a succession of asynchronous expressions, all awaiting for the result of the previous one.
+
+```val
+var state = ...
+
+type Action = State -> State
+val actions: [Action] = ...
+val task = actions.reduce(
+  async state,
+  fun (partialTask: async State, action: Action) -> async State {
+    async { val s = await partialTask; ret async action(s) }
+  })
+
+// Wait for all actions to have been executed.
+state = await task
+```
+
+## Futures and value semantics
+
 Futures have the same capture semantics as functions.
 When a variable is captured, its value is copied (or moved) inside the future's closure.
 Hence, a future has its own independent value.
@@ -77,7 +112,7 @@ As a result, any other access is illegal:
 
 ```
 val counter = 3
-val future = async[&counter] counter += 1
+val future = async[mut counter] counter += 1
 print(counter)
 // error: violation of exclusive access to 'counter'
 ```
@@ -92,7 +127,7 @@ fun consume<A>(_ f: @awaited async A) -> A {
 }
 
 val counter = 3
-val future = async[&counter] counter += 1
+val future = async[mut counter] counter += 1
 
 consume(future)
 // Exclusive access to `counter` now guaranteed.
